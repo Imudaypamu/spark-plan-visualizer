@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Spark Plan",
+  "scopeName": "source.sparkplan",
+  "patterns": [
+    { "name": "markup.heading.sparkplan", "match": "^==\\s*.+?\\s*==\\s*$" },
+    { "name": "punctuation.definition.tree.sparkplan", "match": "(\\+-|:-|:)(?=\\s)" },
+    { "name": "keyword.control.exchange.sparkplan", "match": "\\b(Exchange|ShuffleExchange|BroadcastExchange|ReusedExchange|AQEShuffleRead|ShuffleQueryStage|BroadcastQueryStage)\\b" },
+    { "name": "entity.name.function.join.sparkplan", "match": "\\b\\w*Join\\b|\\bCartesianProduct\\b" },
+    { "name": "entity.name.type.scan.sparkplan", "match": "\\b(FileScan|Scan|BatchScan|InMemoryTableScan|HiveTableScan|LocalTableScan|Relation)\\b" },
+    { "name": "support.function.operator.sparkplan", "match": "\\b(HashAggregate|SortAggregate|ObjectHashAggregate|Aggregate|Project|Filter|Sort|Window|Generate|Expand|Union|CollectLimit|TakeOrderedAndProject|GlobalLimit|LocalLimit|AdaptiveSparkPlan|ColumnarToRow|WholeStageCodegen)\\b" },
+    { "name": "invalid.deprecated.python.sparkplan", "match": "\\b(BatchEvalPython|ArrowEvalPython|FlatMapGroupsInPandas|MapInPandas|PythonUDF)\\b" },
+    { "name": "constant.numeric.codegen.sparkplan", "match": "\\*\\(\\d+\\)|\\(\\d+\\)$" },
+    { "name": "variable.parameter.attr-id.sparkplan", "match": "#\\d+L?" },
+    { "name": "string.unquoted.path.sparkplan", "match": "(s3a?|hdfs|file|abfss?|gs|dbfs):/[^\\],\\s]*" },
+    { "name": "storage.type.property.sparkplan", "match": "\\b(PushedFilters|PartitionFilters|DataFilters|ReadSchema|Location|Format|Batched|Output|Input|Arguments|Condition|Left keys|Right keys|Join type|Join condition)\\b(?=\\s*(\\[\\d+\\])?\\s*:)" },
+    { "name": "constant.language.sparkplan", "match": "\\b(true|false|Inner|LeftOuter|RightOuter|FullOuter|LeftSemi|LeftAnti|BuildLeft|BuildRight|hashpartitioning|rangepartitioning|SinglePartition|ENSURE_REQUIREMENTS)\\b" }
+  ]
+}

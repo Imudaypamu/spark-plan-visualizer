@@ -1,0 +1,52 @@
+== Parsed Logical Plan ==
+'Sort ['total_amount DESC NULLS LAST], true
++- 'Aggregate ['region], ['region, 'sum('amount) AS total_amount#58]
+   +- 'Filter ('o.order_date >= 2024-01-01)
+      +- 'Join Inner, ('o.customer_id = 'c.customer_id)
+         :- 'SubqueryAlias o
+         :  +- 'UnresolvedRelation [sales, orders], [], false
+         +- 'SubqueryAlias c
+            +- 'UnresolvedRelation [sales, customers], [], false
+
+== Analyzed Logical Plan ==
+region: string, total_amount: double
+Sort [total_amount#58 DESC NULLS LAST], true
++- Aggregate [region#33], [region#33, sum(amount#12) AS total_amount#58]
+   +- Filter (order_date#14 >= cast(2024-01-01 as date))
+      +- Join Inner, (customer_id#11L = customer_id#30L)
+         :- SubqueryAlias o
+         :  +- SubqueryAlias spark_catalog.sales.orders
+         :     +- Relation sales.orders[order_id#10L,customer_id#11L,amount#12,status#13,order_date#14] parquet
+         +- SubqueryAlias c
+            +- SubqueryAlias spark_catalog.sales.customers
+               +- Relation sales.customers[customer_id#30L,name#31,email#32,region#33,segment#34] csv
+
+== Optimized Logical Plan ==
+Sort [total_amount#58 DESC NULLS LAST], true
++- Aggregate [region#33], [region#33, sum(amount#12) AS total_amount#58]
+   +- Project [amount#12, region#33]
+      +- Join Inner, (customer_id#11L = customer_id#30L)
+         :- Project [customer_id#11L, amount#12]
+         :  +- Filter ((isnotnull(order_date#14) AND (order_date#14 >= 2024-01-01)) AND isnotnull(customer_id#11L))
+         :     +- Relation sales.orders[order_id#10L,customer_id#11L,amount#12,status#13,order_date#14] parquet
+         +- Project [customer_id#30L, region#33]
+            +- Filter isnotnull(customer_id#30L)
+               +- Relation sales.customers[customer_id#30L,name#31,email#32,region#33,segment#34] csv
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [total_amount#58 DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(total_amount#58 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=212]
+      +- HashAggregate(keys=[region#33], functions=[sum(amount#12)], output=[region#33, total_amount#58])
+         +- Exchange hashpartitioning(region#33, 200), ENSURE_REQUIREMENTS, [plan_id=209]
+            +- HashAggregate(keys=[region#33], functions=[partial_sum(amount#12)], output=[region#33, sum#62])
+               +- Project [amount#12, region#33]
+                  +- SortMergeJoin [customer_id#11L], [customer_id#30L], Inner
+                     :- Sort [customer_id#11L ASC NULLS FIRST], false, 0
+                     :  +- Exchange hashpartitioning(customer_id#11L, 200), ENSURE_REQUIREMENTS, [plan_id=201]
+                     :     +- Filter ((isnotnull(order_date#14) AND (order_date#14 >= 2024-01-01)) AND isnotnull(customer_id#11L))
+                     :        +- FileScan parquet sales.orders[customer_id#11L,amount#12,order_date#14] Batched: true, DataFilters: [isnotnull(order_date#14), (order_date#14 >= 2024-01-01), isnotnull(customer_id#11L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3://acme-lake/curated/sales/orders/order_date=2024-*], PartitionFilters: [], PushedFilters: [IsNotNull(order_date), GreaterThanOrEqual(order_date,2024-01-01), IsNotNull(customer_id)], ReadSchema: struct<customer_id:bigint,amount:double,order_date:date>
+                     +- Sort [customer_id#30L ASC NULLS FIRST], false, 0
+                        +- Exchange hashpartitioning(customer_id#30L, 200), ENSURE_REQUIREMENTS, [plan_id=202]
+                           +- Filter isnotnull(customer_id#30L)
+                              +- FileScan csv sales.customers[customer_id#30L,region#33] Batched: false, DataFilters: [isnotnull(customer_id#30L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3://acme-lake/raw/customers], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<customer_id:bigint,region:string>

@@ -1,0 +1,79 @@
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Window (13)
+   +- Sort (12)
+      +- Exchange (11)
+         +- * Project (10)
+            +- BatchEvalPython (9)
+               +- * Project (8)
+                  +- * BroadcastHashJoin Inner BuildRight (7)
+                     :- * Filter (3)
+                     :  +- * ColumnarToRow (2)
+                     :     +- Scan parquet events.clicks (1)
+                     +- BroadcastExchange (6)
+                        +- * Filter (5)
+                           +- Scan json events.campaigns (4)
+
+
+(1) Scan parquet events.clicks
+Output [4]: [user_id#0L, campaign_id#1, ts#2, url#3]
+Batched: true
+Location: InMemoryFileIndex [s3://acme-lake/events/clicks]
+PushedFilters: []
+ReadSchema: struct<user_id:bigint,campaign_id:string,ts:timestamp,url:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [4]: [user_id#0L, campaign_id#1, ts#2, url#3]
+
+(3) Filter [codegen id : 2]
+Input [4]: [user_id#0L, campaign_id#1, ts#2, url#3]
+Condition : (isnotnull(campaign_id#1) AND (cast(ts#2 as date) = 2024-06-01))
+
+(4) Scan json events.campaigns
+Output [2]: [campaign_id#20, channel#21]
+Batched: false
+Location: InMemoryFileIndex [s3://acme-lake/raw/campaigns]
+PushedFilters: [IsNotNull(campaign_id)]
+ReadSchema: struct<campaign_id:string,channel:string>
+
+(5) Filter [codegen id : 1]
+Input [2]: [campaign_id#20, channel#21]
+Condition : isnotnull(campaign_id#20)
+
+(6) BroadcastExchange
+Input [2]: [campaign_id#20, channel#21]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=88]
+
+(7) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [campaign_id#1]
+Right keys [1]: [campaign_id#20]
+Join type: Inner
+Join condition: None
+
+(8) Project [codegen id : 2]
+Output [4]: [user_id#0L, ts#2, url#3, channel#21]
+Input [6]: [user_id#0L, campaign_id#1, ts#2, url#3, campaign_id#20, channel#21]
+
+(9) BatchEvalPython
+Input [4]: [user_id#0L, ts#2, url#3, channel#21]
+Arguments: [extract_domain(url#3)#40], [pythonUDF0#45]
+
+(10) Project [codegen id : 3]
+Output [4]: [user_id#0L, ts#2, channel#21, pythonUDF0#45 AS domain#41]
+Input [5]: [user_id#0L, ts#2, url#3, channel#21, pythonUDF0#45]
+
+(11) Exchange
+Input [4]: [user_id#0L, ts#2, channel#21, domain#41]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=95]
+
+(12) Sort
+Input [4]: [user_id#0L, ts#2, channel#21, domain#41]
+Arguments: [ts#2 ASC NULLS FIRST], false, 0
+
+(13) Window
+Input [4]: [user_id#0L, ts#2, channel#21, domain#41]
+Arguments: [row_number() windowspecdefinition(ts#2 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#50], [ts#2 ASC NULLS FIRST]
+
+(14) AdaptiveSparkPlan
+Output [5]: [user_id#0L, ts#2, channel#21, domain#41, rn#50]
+Arguments: isFinalPlan=false

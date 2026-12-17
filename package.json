@@ -1,0 +1,52 @@
+{
+  "name": "spark-plan-visualizer",
+  "displayName": "Spark Plan Visualizer",
+  "description": "Turn Spark explain() output into an interactive execution graph: shuffles, joins, scans, pushdown, Python UDFs and AQE, with risk insights and a plan score.",
+  "version": "1.0.0",
+  "publisher": "imudaypamu",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": { "color": "#0e3d7e", "theme": "dark" },
+  "repository": { "type": "git", "url": "https://github.com/Imudaypamu/spark-plan-visualizer.git" },
+  "bugs": { "url": "https://github.com/Imudaypamu/spark-plan-visualizer/issues" },
+  "homepage": "https://github.com/Imudaypamu/spark-plan-visualizer#readme",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Visualization", "Data Science", "Programming Languages"],
+  "keywords": ["spark", "pyspark", "explain", "query plan", "physical plan", "catalyst", "aqe", "emr", "glue", "databricks"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:sparkplan", "onLanguage:plaintext", "onLanguage:log"],
+  "contributes": {
+    "languages": [
+      { "id": "sparkplan", "aliases": ["Spark Plan", "sparkplan"], "extensions": [".plan", ".sparkplan"], "configuration": "./syntaxes/language-configuration.json" }
+    ],
+    "grammars": [
+      { "language": "sparkplan", "scopeName": "source.sparkplan", "path": "./syntaxes/sparkplan.tmLanguage.json" }
+    ],
+    "commands": [
+      { "command": "sparkPlan.open", "title": "Open Plan Visualizer", "category": "Spark Plan", "icon": "$(type-hierarchy)" },
+      { "command": "sparkPlan.visualizeSelection", "title": "Visualize Selection / Current File", "category": "Spark Plan", "icon": "$(type-hierarchy)" },
+      { "command": "sparkPlan.visualizeClipboard", "title": "Visualize Plan from Clipboard", "category": "Spark Plan" },
+      { "command": "sparkPlan.visualizeFile", "title": "Visualize Spark Plan File", "category": "Spark Plan" },
+      { "command": "sparkPlan.visualizeRange", "title": "Visualize Plan Range", "category": "Spark Plan" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "sparkPlan.visualizeSelection", "when": "resourceLangId == sparkplan", "group": "navigation" }
+      ],
+      "editor/context": [
+        { "command": "sparkPlan.visualizeSelection", "when": "editorHasSelection", "group": "z_spark@1" }
+      ],
+      "explorer/context": [
+        { "command": "sparkPlan.visualizeFile", "when": "resourceExtname == .plan || resourceExtname == .sparkplan || resourceExtname == .txt || resourceExtname == .log", "group": "z_spark@1" }
+      ],
+      "commandPalette": [
+        { "command": "sparkPlan.visualizeRange", "when": "false" },
+        { "command": "sparkPlan.visualizeFile", "when": "false" }
+      ]
+    },
+    "keybindings": [
+      { "command": "sparkPlan.visualizeSelection", "key": "ctrl+alt+p", "mac": "cmd+alt+p", "when": "editorTextFocus" }
+    ]
+  },
+  "scripts": { "test": "node test/run.js", "package": "npx @vscode/vsce package" }
+}
