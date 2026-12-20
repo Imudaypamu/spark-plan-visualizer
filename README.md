@@ -6,6 +6,8 @@
 
 > Stop squinting at `+- Exchange hashpartitioning(...)` trees. See the plan, find the shuffle, fix the job.
 
+© 2026 Imudaypamu · Source: [github.com/Imudaypamu/spark-plan-visualizer](https://github.com/Imudaypamu/spark-plan-visualizer)
+
 ---
 
 ## Features
@@ -118,5 +120,5 @@ Workflow: `feature/*` → `develop` → `release` → `main` (tagged `vX.Y.Z`).
 
 ## License
 
-[MIT](LICENSE) © Imudaypamu
+[MIT](LICENSE) · © 2026 Imudaypamu · Source: [github.com/Imudaypamu/spark-plan-visualizer](https://github.com/Imudaypamu/spark-plan-visualizer)
 <!-- common:end -->
